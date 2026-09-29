@@ -1,1 +1,117 @@
-Welcome to the tundra-connect wiki!
+# 🔗 Tundra Connect
+
+> Vendor API integrations for Deno, Bun, and Node — built on
+> [`@tundralibs/restler`](https://jsr.io/@tundralibs/restler) and
+> [`@tundralibs/guardian`](https://jsr.io/@tundralibs/guardian)
+
+[![Deno 2.0+](https://img.shields.io/badge/Deno-2.0+-000000?logo=deno)](#-connects)
+[![Bun 1.0+](https://img.shields.io/badge/Bun-1.0+-f9f1e1?logo=bun)](#-connects)
+[![Node.js 22+](https://img.shields.io/badge/Node.js-22+-339933?logo=node.js&logoColor=white)](#-connects)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-F38020?logo=cloudflare&logoColor=white)](#-connects)
+[![Browser](https://img.shields.io/badge/Browser-4285F4?logo=googlechrome&logoColor=white)](#-connects)
+
+[![CI](https://github.com/TundraSoft/tundra-connect/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TundraSoft/tundra-connect/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/TundraSoft/tundra-connect/graph/badge.svg)](https://codecov.io/gh/TundraSoft/tundra-connect)
+
+Tundra Connect wraps popular third-party vendor APIs in typed, tested,
+cross-runtime TypeScript clients. Each connect is an independently versioned
+package published to [JSR](https://jsr.io/@tundraconnect) under the
+`@tundraconnect` scope. Requests and responses are validated at runtime, and
+failures surface as one typed error class per vendor.
+
+- **Payments:** Stripe, PayPal, Razorpay, Dodo Payments
+- **Object storage:** AWS S3 and S3-compatible stores (Cloudflare R2, MinIO,
+  DigitalOcean Spaces), Google Cloud Storage, Azure Blob Storage
+- **Messaging and notifications:** Slack, Discord, Telegram, Twilio SMS and
+  voice, SendGrid and Cloudflare email, ntfy push
+- **Market data and prediction markets:** CoinGecko, Open Exchange Rates,
+  Kalshi, Polymarket
+- **Search, data and operations:** Algolia, Upstash Redis, Sentry,
+  OpenWeatherMap
+
+See [CONVENTIONS.md](https://github.com/TundraSoft/tundra-connect/blob/main/CONVENTIONS.md) for the shared structure and
+[CONTRIBUTING.md](https://github.com/TundraSoft/tundra-connect/blob/main/CONTRIBUTING.md) for the workflow.
+
+Runs on Deno, Bun and Node; Web-APIs-only, so it also works on Cloudflare
+Workers (smoke-tested in CI inside workerd) and in the browser (not
+CI-verified).
+
+<!-- workspace:connectors:start -->
+
+## 📦 Connects
+
+- **[Algolia](Algolia)** [![JSR](https://jsr.io/badges/@tundraconnect/algolia)](https://jsr.io/@tundraconnect/algolia) — Typed Algolia Search client: search, save, fetch, delete and browse index records, and wait for indexing tasks to finish.
+- **[AzureBlob](AzureBlob)** [![JSR](https://jsr.io/badges/@tundraconnect/azure-blob)](https://jsr.io/@tundraconnect/azure-blob) — Typed Azure Blob Storage client with Shared Key or SAS auth: upload, download, list, inspect and delete blobs, including streamed block uploads and downloads for large files.
+- **[CloudflareEmail](CloudflareEmail)** [![JSR](https://jsr.io/badges/@tundraconnect/cloudflare-email)](https://jsr.io/@tundraconnect/cloudflare-email) — Typed Cloudflare Email Sending client: send transactional email with attachments, validated locally before the request is made.
+- **[CoinGecko](CoinGecko)** [![JSR](https://jsr.io/badges/@tundraconnect/coingecko)](https://jsr.io/@tundraconnect/coingecko) — Typed CoinGecko client for the demo and pro tiers: coin prices, market data and the full coin list.
+- **[Discord](Discord)** [![JSR](https://jsr.io/badges/@tundraconnect/discord)](https://jsr.io/@tundraconnect/discord) — Typed Discord client: post messages through a webhook or a bot token, and verify Ed25519-signed interaction webhooks.
+- **[DodoPayments](DodoPayments)** [![JSR](https://jsr.io/badges/@tundraconnect/dodo-payments)](https://jsr.io/@tundraconnect/dodo-payments) — Typed Dodo Payments client: create and verify payments, manage subscriptions, page through a customer's history, and verify Standard Webhooks signatures.
+- **[GCS](GCS)** [![JSR](https://jsr.io/badges/@tundraconnect/gcs)](https://jsr.io/@tundraconnect/gcs) — Typed Google Cloud Storage client with bearer or service-account auth: upload, download, list, inspect and delete objects, including resumable streamed uploads for large files.
+- **[Kalshi](Kalshi)** [![JSR](https://jsr.io/badges/@tundraconnect/kalshi)](https://jsr.io/@tundraconnect/kalshi) — Typed Kalshi client: public market data, plus RSA-PSS-signed trading — balance, positions, fills and orders; place, amend and cancel orders.
+- **[ntfy](ntfy)** [![JSR](https://jsr.io/badges/@tundraconnect/ntfy)](https://jsr.io/@tundraconnect/ntfy) — Typed ntfy.sh client for publishing push notifications to a topic.
+- **[OpenExchange](OpenExchange)** [![JSR](https://jsr.io/badges/@tundraconnect/openexchange)](https://jsr.io/@tundraconnect/openexchange) — Typed Open Exchange Rates client: latest and historical rates, time series, currency conversion, OHLC data and account usage.
+- **[OpenWeatherMap](OpenWeatherMap)** [![JSR](https://jsr.io/badges/@tundraconnect/openweathermap)](https://jsr.io/@tundraconnect/openweathermap) — Typed OpenWeatherMap client: current weather and 5-day / 3-hour forecasts by city name or coordinates.
+- **[PayPal](PayPal)** [![JSR](https://jsr.io/badges/@tundraconnect/paypal)](https://jsr.io/@tundraconnect/paypal) — Typed PayPal client for Orders v2: create, fetch, capture and refund, with automatic OAuth2 tokens, idempotency keys and webhook verification.
+- **[Polymarket](Polymarket)** [![JSR](https://jsr.io/badges/@tundraconnect/polymarket)](https://jsr.io/@tundraconnect/polymarket) — Typed Polymarket client: Gamma market discovery, CLOB trading with secp256k1/EIP-712 order signing, portfolio positions and value, and gasless split/merge/redeem.
+- **[Razorpay](Razorpay)** [![JSR](https://jsr.io/badges/@tundraconnect/razorpay)](https://jsr.io/@tundraconnect/razorpay) — Typed Razorpay client: create and fetch orders; capture, fetch and list payments; create payment links; and verify webhook signatures.
+- **[S3](S3)** [![JSR](https://jsr.io/badges/@tundraconnect/s3)](https://jsr.io/@tundraconnect/s3) — Typed S3 client with SigV4 signing for AWS S3, Cloudflare R2, MinIO and DigitalOcean Spaces: object CRUD and listing, plus streamed multipart uploads and downloads.
+- **[SendGrid](SendGrid)** [![JSR](https://jsr.io/badges/@tundraconnect/sendgrid)](https://jsr.io/@tundraconnect/sendgrid) — Typed Twilio SendGrid client: send transactional email, inspect API-key scopes, and verify ECDSA-signed event webhooks.
+- **[Sentry](Sentry)** [![JSR](https://jsr.io/badges/@tundraconnect/sentry)](https://jsr.io/@tundraconnect/sentry) — Typed Sentry API client: list projects; list, fetch and update issues; read issue events; and create releases.
+- **[Slack](Slack)** [![JSR](https://jsr.io/badges/@tundraconnect/slack)](https://jsr.io/@tundraconnect/slack) — Typed Slack Web API client: post, update and delete messages, list channels and read history, look up users, and verify request signatures.
+- **[Stripe](Stripe)** [![JSR](https://jsr.io/badges/@tundraconnect/stripe)](https://jsr.io/@tundraconnect/stripe) — Typed Stripe client: create and retrieve PaymentIntents and create customers, with idempotency keys and webhook signature verification.
+- **[Telegram](Telegram)** [![JSR](https://jsr.io/badges/@tundraconnect/telegram)](https://jsr.io/@tundraconnect/telegram) — Typed Telegram Bot API client: send messages and fetch the bot's own identity.
+- **[Twilio](Twilio)** [![JSR](https://jsr.io/badges/@tundraconnect/twilio)](https://jsr.io/@tundraconnect/twilio) — Typed Twilio client: send SMS/MMS; place, list, update and delete voice calls; and verify webhook signatures.
+- **[UpstashRedis](UpstashRedis)** [![JSR](https://jsr.io/badges/@tundraconnect/upstash-redis)](https://jsr.io/@tundraconnect/upstash-redis) — Typed Upstash Redis REST client: string, hash and list commands, TTLs, counters and pipelining over plain HTTPS — no TCP connection needed.
+
+<!-- workspace:connectors:end -->
+
+Each connect's README is its main documentation. The API, error and schema
+guides for every connect live in the
+[wiki](https://github.com/TundraSoft/tundra-connect/wiki).
+
+## 🔎 Looking for a familiar SDK?
+
+Each connect covers a focused subset of its vendor's API with no Node-only
+dependencies. Check the connect's README for exactly which endpoints.
+
+| If you use…                                       | Reach for                      |
+| ------------------------------------------------- | ------------------------------ |
+| `stripe`                                          | `@tundraconnect/stripe`        |
+| `@aws-sdk/client-s3` (also for R2, MinIO, Spaces) | `@tundraconnect/s3`            |
+| `@google-cloud/storage`                           | `@tundraconnect/gcs`           |
+| `@azure/storage-blob`                             | `@tundraconnect/azure-blob`    |
+| `@slack/web-api`                                  | `@tundraconnect/slack`         |
+| `discord.js`, for webhook and bot messages        | `@tundraconnect/discord`       |
+| `twilio`                                          | `@tundraconnect/twilio`        |
+| `@sendgrid/mail`                                  | `@tundraconnect/sendgrid`      |
+| `razorpay`                                        | `@tundraconnect/razorpay`      |
+| `algoliasearch`                                   | `@tundraconnect/algolia`       |
+| `@upstash/redis`                                  | `@tundraconnect/upstash-redis` |
+| `@polymarket/clob-client`                         | `@tundraconnect/polymarket`    |
+
+## 🚀 Quick start
+
+```bash
+deno add jsr:@tundraconnect/openexchange
+```
+
+```typescript
+import { OpenExchange } from '@tundraconnect/openexchange';
+
+const client = new OpenExchange({
+  auth: { type: 'CUSTOM', appId: 'your-app-id' },
+});
+const rates = await client.getRates();
+```
+
+## 🤝 Community & support
+
+- **[🐛 Bug reports](https://github.com/TundraSoft/tundra-connect/issues/new/choose)**
+- **[✨ Feature requests](https://github.com/TundraSoft/tundra-connect/issues/new/choose)**
+- **[🔒 Security issues](https://github.com/TundraSoft/tundra-connect/security/advisories/new)**
+- **[💬 Discussions](https://github.com/TundraSoft/tundra-connect/discussions)**
+- **[📖 Contributing guide](https://github.com/TundraSoft/tundra-connect/blob/main/CONTRIBUTING.md)**
+
+## 📄 License
+
+MIT License — see [LICENSE](https://github.com/TundraSoft/tundra-connect/blob/main/LICENSE) for details.

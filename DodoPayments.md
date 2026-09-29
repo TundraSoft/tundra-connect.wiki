@@ -1,0 +1,243 @@
+# Dodo Payments
+
+Typed [Dodo Payments](https://dodopayments.com) API client for Deno, Bun,
+Node.js and Cloudflare Workers. Dodo Payments is a merchant-of-record platform
+for digital products, and this client covers its checkout path end to end:
+initialize a payment, verify it actually completed, read a customer's history,
+create or cancel subscriptions, and verify Standard Webhooks signatures.
+
+[![JSR](https://jsr.io/badges/@tundraconnect/dodo-payments)](https://jsr.io/@tundraconnect/dodo-payments)
+[![JSR Score](https://jsr.io/badges/@tundraconnect/dodo-payments/score)](https://jsr.io/@tundraconnect/dodo-payments)
+
+## Overview
+
+Dodo is a **merchant of record**: it handles tax and compliance on your
+behalf, which is why `billing.country` is required on every create call.
+
+This connect deliberately wraps the payment and subscription surface a
+checkout flow actually needs, not the vendor's full ~147-endpoint API.
+
+| Area          | Methods                                                                                                    |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| Payments      | `createPayment`, `getPayment`, `isPaid`, `listPayments`, `listAllPayments`                                 |
+| Subscriptions | `createSubscription`, `getSubscription`, `listSubscriptions`, `listAllSubscriptions`, `cancelSubscription` |
+| Customers     | `getCustomer`                                                                                              |
+| Webhooks      | `verifyWebhook`                                                                                            |
+
+Two things this connect is opinionated about, both because getting them
+wrong costs real money:
+
+- **It defaults to test mode.** `mode` is `'test'` unless you say
+  otherwise, so reaching production is an explicit act rather than an
+  oversight.
+- **`isPaid` is true only for `succeeded`.** `processing` and the whole
+  `requires_*` family mean the money has _not_ settled.
+
+> **Amounts are in the currency's smallest unit** — cents for USD, yen for
+> JPY. `1999` is $19.99, never $1999.
+
+```ts
+import { DodoPayments } from '@tundraconnect/dodo-payments';
+
+// Defaults to TEST mode — pass mode: 'live' for real money.
+const client = new DodoPayments({
+  auth: { type: 'BEARER', token: 'YOUR_API_KEY', prefix: 'Bearer' },
+});
+
+const created = await client.createPayment({
+  product_cart: [{ product_id: 'prd_1', quantity: 1 }],
+  customer: { email: 'buyer@example.com', name: 'Ada' },
+  billing: { country: 'US' },
+  payment_link: true,
+});
+console.log(created.payment_link); // send the buyer here
+```
+
+## Documentation
+
+| Topic                                                                             | Description                                         |
+| --------------------------------------------------------------------------------- | --------------------------------------------------- |
+| [Flows](https://github.com/TundraSoft/tundra-connect/wiki/DodoPayments-Flows)     | End-to-end payment, subscription and customer flows |
+| [API](https://github.com/TundraSoft/tundra-connect/wiki/DodoPayments-API)         | Client configuration and endpoint methods           |
+| [Errors](https://github.com/TundraSoft/tundra-connect/wiki/DodoPayments-Errors)   | Error codes and diagnostic metadata                 |
+| [Schemas](https://github.com/TundraSoft/tundra-connect/wiki/DodoPayments-Schemas) | Public Guardian schemas and inferred types          |
+
+## Upstream
+
+- [API reference](https://docs.dodopayments.com/api-reference/introduction)
+- [Payments integration guide](https://docs.dodopayments.com/api-reference/integration-guide)
+- [Subscription integration guide](https://docs.dodopayments.com/developer-resources/subscription-integration-guide)
+- [Webhooks](https://docs.dodopayments.com/developer-resources/webhooks)
+- [Create a Dodo Payments account](https://app.dodopayments.com/signup)
+
+## Installation
+
+**Deno:**
+
+```sh
+deno add jsr:@tundraconnect/dodo-payments
+```
+
+**Bun:**
+
+```sh
+bunx jsr add @tundraconnect/dodo-payments
+```
+
+**Node.js:**
+
+```sh
+npx jsr add @tundraconnect/dodo-payments
+```
+
+## Quick Start
+
+### 1. Initialize a payment
+
+```ts continued
+const created = await client.createPayment({
+  product_cart: [{ product_id: 'prd_1', quantity: 2 }],
+  customer: { email: 'buyer@example.com', name: 'Ada' },
+  billing: { country: 'DE' },
+  payment_link: true,
+  return_url: 'https://example.com/thanks',
+});
+
+console.log(created.payment_link); // send the buyer here
+```
+
+`created.client_secret` is a credential for confirming the payment from a
+client SDK — never log it or expose it outside the buyer's own session.
+
+### 2. Verify it actually completed
+
+**Never trust the browser redirect.** The buyer controls it, and a
+`?status=success` query parameter proves nothing. Confirm server-side:
+
+```ts continued
+const paymentId = created.payment_id;
+
+if (await client.isPaid(paymentId)) {
+  // Safe to fulfil the order.
+}
+```
+
+Or inspect the full record when you need the detail:
+
+```ts continued
+const payment = await client.getPayment(created.payment_id);
+payment.status; // 'succeeded' | 'processing' | 'requires_*' | ...
+payment.total_amount; // 1999 === $19.99
+payment.error_message; // set when status is 'failed'
+```
+
+### 3. Subscriptions
+
+```ts continued
+const sub = await client.createSubscription({
+  product_id: 'prd_monthly',
+  quantity: 1,
+  customer: { customer_id: 'cus_1' },
+  billing: { country: 'US' },
+  payment_link: true,
+  trial_period_days: 14,
+});
+
+// A created subscription is NOT yet active.
+if (sub.payment_method_required) console.log(sub.payment_link); // send the buyer here
+
+// Cancel immediately …
+await client.cancelSubscription('sub_1');
+
+// … or at the end of the paid period.
+const ended = await client.cancelSubscription('sub_1', {
+  atPeriodEnd: true,
+  comment: 'Downgrading to free',
+});
+ended.status; // still 'active' — see below
+ended.cancel_at_next_billing_date; // true
+```
+
+> A period-end cancellation leaves `status` as `'active'` until the date
+> arrives. Read `cancel_at_next_billing_date`, not `status`, or you will
+> conclude the cancellation did not take.
+
+### 4. Show a customer what they have
+
+Both list methods take `customerId`, and status comes back inline — no
+follow-up fetch per record.
+
+```ts continued
+const customerId = 'cus_1';
+
+const [customer, payments, subscriptions] = await Promise.all([
+  client.getCustomer(customerId),
+  client.listPayments({ customerId, pageSize: 20 }),
+  client.listSubscriptions({ customerId }),
+]);
+
+const active = subscriptions.filter((s) => s.status === 'active');
+const paid = payments.filter((p) => p.status === 'succeeded');
+```
+
+Filter server-side instead of paging and discarding:
+
+```ts continued
+await client.listPayments({ customerId: 'cus_1', status: 'succeeded' });
+await client.listSubscriptions({ customerId: 'cus_1', status: 'active' });
+```
+
+Walk a full history with the auto-paging iterators:
+
+```ts continued
+for await (const p of client.listAllPayments({ customerId: 'cus_1' })) {
+  console.log(p.payment_id, p.status);
+}
+```
+
+Charge history for a single subscription:
+
+```ts continued
+const renewals = await client.listPayments({ subscriptionId: 'sub_1' });
+```
+
+Two things to know:
+
+- A payment's `status` is optional and nullable; a subscription's is
+  always present. Absent is _unknown_ — never infer success from "not
+  failed".
+- `listSubscriptions` returns the full subscription object, but
+  `listPayments` returns a lighter record without `refunds`, `disputes`,
+  `product_cart`, `billing` or `error_message`. Call `getPayment` for the
+  rows that need those.
+
+### 5. Verify webhooks
+
+```ts
+import { DodoPayments } from '@tundraconnect/dodo-payments';
+
+const client = new DodoPayments({
+  auth: { type: 'BEARER', token: 'YOUR_API_KEY', prefix: 'Bearer' },
+});
+
+export async function onWebhook(req: Request): Promise<void> {
+  // Note req.text() — NOT req.json().
+  const raw = await req.text();
+  const event = await client.verifyWebhook({
+    payload: raw,
+    headers: req.headers,
+    secret: 'whsec_...',
+  });
+  // `event` is now trustworthy.
+}
+```
+
+Verification is constant-time, enforces a 5-minute replay window in both
+directions, and is deliberately sensitive to the raw bytes: re-serializing
+parsed JSON changes whitespace and key order and will fail. That strictness
+is the point — it guarantees you act on exactly the body that was signed.
+
+## License
+
+MIT. Part of [Tundra Connect](https://github.com/TundraSoft/tundra-connect),
+typed vendor API clients for Deno, Bun, Node.js and Cloudflare Workers.
