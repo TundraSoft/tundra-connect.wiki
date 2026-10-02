@@ -101,3 +101,7 @@
   - [[API|UpstashRedis-API]]
   - [[Errors|UpstashRedis-Errors]]
   - [[Schemas|UpstashRedis-Schemas]]
+- [[URLhaus]]
+  - [[API|URLhaus-API]]
+  - [[Errors|URLhaus-Errors]]
+  - [[Schemas|URLhaus-Schemas]]
