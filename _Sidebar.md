@@ -4,6 +4,10 @@
 
 ### Connects
 
+- [[Affonso]]
+  - [[API|Affonso-API]]
+  - [[Errors|Affonso-Errors]]
+  - [[Schemas|Affonso-Schemas]]
 - [[Algolia]]
   - [[API|Algolia-API]]
   - [[Errors|Algolia-Errors]]
